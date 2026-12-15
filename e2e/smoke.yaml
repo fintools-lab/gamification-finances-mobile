@@ -1,0 +1,58 @@
+# Maestro smoke test (mock mode): login → every tab → add a transaction.
+#   maestro test e2e/smoke.yaml
+# Android: set APP_ID=com.gamificationfinances  (maestro test -e APP_ID=… e2e/smoke.yaml)
+appId: ${APP_ID || 'org.reactjs.native.example.GamificationFinances'}
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    id: login-password
+- inputText: demo-password
+- hideKeyboard
+- tapOn:
+    id: login-submit
+# iOS may offer to save the password; dismiss it if shown.
+- tapOn:
+    text: Not Now
+    optional: true
+- assertVisible: Total balance
+- takeScreenshot: e2e/screenshots/01-dashboard
+- tapOn:
+    id: tab-Transactions
+- assertVisible:
+    id: transactions-add
+- takeScreenshot: e2e/screenshots/02-transactions
+- tapOn:
+    id: transactions-add
+- tapOn:
+    id: tx-amount
+- inputText: '99.90'
+- tapOn:
+    id: tx-vendor
+- inputText: Tacos El Guero
+- hideKeyboard
+- takeScreenshot: e2e/screenshots/03-add-transaction
+- tapOn:
+    id: tx-submit
+- assertVisible: Tacos El Guero
+- tapOn:
+    id: tab-Budgets
+- assertVisible:
+    id: budget-current
+- takeScreenshot: e2e/screenshots/04-budgets
+- tapOn:
+    id: tab-Goals
+- assertVisible: .*Fondo de emergencia.*
+- takeScreenshot: e2e/screenshots/05-goals
+- tapOn:
+    id: tab-Profile
+- assertVisible: Achievements
+- takeScreenshot: e2e/screenshots/06-profile
+- scrollUntilVisible:
+    element:
+      id: profile-signout
+- tapOn:
+    id: profile-signout
+- assertVisible:
+    id: login-submit
