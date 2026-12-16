@@ -1,2 +1,151 @@
-# gamification-finances-mobile
-App móvil de finanzas gamificadas: metas, progreso y gastos. React Native CLI + TypeScript.
+# Gamification Finances — Mobile
+
+Mobile version of [gamification-finances](https://github.com/fintools-lab/gamification-finances), the gamified personal-finance app. It talks to [api-gamification-finances](https://github.com/fintools-lab/api-gamification-finances).
+
+Built with the **React Native CLI** (not Expo), React Native 0.89 and TypeScript.
+
+| Concern       | Library                                                                    |
+| ------------- | -------------------------------------------------------------------------- |
+| Navigation    | React Navigation 7 (native stack for auth/modals, bottom tabs for the app) |
+| Server state  | @tanstack/react-query                                                      |
+| Client state  | zustand (session, preferences, local goals)                                |
+| Forms         | react-hook-form + zod                                                      |
+| API client    | typed `fetch` wrapper (`src/api/client.ts`)                                |
+| Config        | react-native-config (`.env`)                                               |
+| Token storage | react-native-keychain (iOS Keychain / Android Keystore)                    |
+| Icons         | lucide-react-native (same icon set as the web app)                         |
+| Fonts         | Hanken Grotesk + JetBrains Mono (same brand fonts as the web app)          |
+| Tooling       | ESLint, Prettier, Jest + @testing-library/react-native, GitHub Actions     |
+
+Screens: **Login**, **Dashboard** (balance, level/XP, streak, monthly budget, recent activity), **Transactions** (list + filter + add), **Budgets**, **Goals** and **Profile** (achievements, accounts, theme, sign out).
+
+## Requirements
+
+- **Node** 22.13+ or 24 (`.nvmrc` → 24)
+- **Ruby** 3.x + **Bundler** (for CocoaPods), **Xcode** 16+ with an iOS simulator
+- **JDK 17** and the **Android SDK** (Android Studio) for Android
+- Follow the official [environment setup](https://reactnative.dev/docs/set-up-your-environment) for anything missing.
+
+## Setup
+
+```sh
+npm install
+
+# Config: copy the template (see "Environment" below)
+cp .env.example .env
+
+# iOS native dependencies
+cd ios
+bundle install
+bundle exec pod install
+cd ..
+```
+
+> **Gem build errors on macOS** (`tapi error: malformed file`, `unknown architecture arm64e`): Ruby is picking up a Command Line Tools SDK that its linker can't read. Point it at the Xcode SDK and retry:
+> `export SDKROOT=$(xcrun --sdk macosx --show-sdk-path) && bundle install`
+
+## Running
+
+Start Metro in one terminal:
+
+```sh
+npm start
+```
+
+Then, in another:
+
+```sh
+npm run ios        # iOS simulator   (or: npx react-native run-ios --simulator "iPhone 17")
+npm run android    # Android emulator/device (start an emulator first)
+```
+
+You can also open `ios/GamificationFinances.xcworkspace` in Xcode (the workspace, not the `.xcodeproj`).
+
+## Environment
+
+Config lives in `.env` (git-ignored; `.env.example` is the template) and is read by `react-native-config` **at build time**. After changing it, rebuild the native app; reloading Metro is not enough.
+
+| Variable       | Default                                                           | Meaning                                                      |
+| -------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| `API_BASE_URL` | `http://localhost:3000/api` (Android: `http://10.0.2.2:3000/api`) | Base URL of the API, **including** `/api`                    |
+| `USE_MOCKS`    | `true`                                                            | `true` = in-memory demo data, no network; any password works |
+| `APP_ENV`      | `development`                                                     | `development` \| `staging` \| `production` label             |
+
+To use another file, set `ENVFILE`: `ENVFILE=.env.staging npm run ios` (on Android: `ENVFILE=.env.staging npm run android`).
+
+### Pointing at a local API
+
+1. Run [api-gamification-finances](https://github.com/fintools-lab/api-gamification-finances) locally (by default on port 3000, `docker compose up` or `yarn dev`; see its README). Swagger is at `http://localhost:3000/api-docs`.
+2. In `.env` set `USE_MOCKS=false` and the right host for your target:
+   - iOS simulator: `API_BASE_URL=http://localhost:3000/api`
+   - Android emulator: `API_BASE_URL=http://10.0.2.2:3000/api` (the emulator's alias for your Mac)
+   - Physical device: `API_BASE_URL=http://<your-LAN-IP>:3000/api` (same Wi-Fi)
+3. Rebuild (`npm run ios` / `npm run android`).
+
+Plain `http://` works in debug builds: iOS allows local networking in the template's ATS settings, and Android debug builds allow cleartext traffic. Use HTTPS for release builds.
+
+Note: transactions are created against **the current month's budget** (the API requires a `budgetId`). Create that budget in the web app first.
+
+## Scripts
+
+| Script                    | What it does                                |
+| ------------------------- | ------------------------------------------- |
+| `npm start`               | Metro bundler                               |
+| `npm run ios` / `android` | Build and run the app                       |
+| `npm run lint`            | ESLint (zero warnings allowed)              |
+| `npm run typecheck`       | `tsc --noEmit`                              |
+| `npm test`                | Jest                                        |
+| `npm run format`          | Prettier write (`format:check` in CI)       |
+| `npm run pods`            | `bundle install && bundle exec pod install` |
+| `npm run link-assets`     | Re-link `assets/fonts` into iOS/Android     |
+
+CI (`.github/workflows/ci.yml`) runs lint, Prettier, typecheck and tests on every PR and on pushes to `main`.
+
+### End-to-end smoke test (optional)
+
+`e2e/smoke.yaml` is a [Maestro](https://maestro.mobile.dev) flow (login → every tab → add a transaction → sign out) in mock mode:
+
+```sh
+maestro test e2e/smoke.yaml                                   # iOS simulator
+maestro test -e APP_ID=com.gamificationfinances e2e/smoke.yaml  # Android
+```
+
+### Deep links
+
+`gamificationfinances://dashboard`, `…://transactions`, `…://transactions/new`, `…://budgets`, `…://goals`, `…://profile` (only when signed in).
+
+```sh
+xcrun simctl openurl booted gamificationfinances://budgets
+adb shell am start -a android.intent.action.VIEW -d gamificationfinances://budgets
+```
+
+## Project structure
+
+```
+src/
+├── app/          App root: providers, react-query client, env config
+├── navigation/   Root auth gate, auth stack, app stack + bottom tabs, deep links, route types
+├── screens/      One component per screen (Login, Dashboard, Transactions, AddTransaction, Budgets, Goals, Profile)
+├── components/   Reusable UI (AppText, Card, Button, TextField, ProgressBar, XPProgressBar, badges, Money…)
+├── features/     Domain modules: <feature>/api.ts (endpoints), hooks.ts (react-query), model/schema (pure logic)
+│   ├── auth/  accounts/  budgets/  transactions/  gamification/  goals/
+├── api/          HTTP client, errors, API types, query keys, keychain token storage, mocks/ (demo data + mock server)
+├── store/        zustand stores: auth session, preferences, goals
+├── theme/        Colors (light + "deep space" dark from the web app), typography, spacing, ThemeProvider
+├── hooks/        Cross-cutting hooks (pull-to-refresh, app-state focus for react-query)
+└── utils/        Formatting (MXN money, dates, months)
+assets/fonts/     Brand fonts (OFL licenses in assets/licenses/)
+jest/setup.tsx    Jest mocks for native modules
+e2e/              Maestro flows
+```
+
+### Notes
+
+- **Mock mode** (`USE_MOCKS=true`) answers the same paths with the same JSON shapes as the API (`src/api/mocks/server.ts`), so screens don't know the difference. Data resets when the app reloads.
+- **Gamification** (level, XP, streak, achievements) is computed on the client from the user's transactions (`src/features/gamification/model.ts`) because the API doesn't track XP yet. Rules: 10 XP per transaction plus 1 XP per $100 of positive net balance. Going from level _n_ to _n+1_ costs 100·_n_ XP. The streak counts consecutive days with at least one transaction.
+- **Goals** are client-side (zustand, seeded with samples, not persisted) until the API has a goals resource.
+- **Months**: budgets use 0-based months (like JS `Date`); `/transactions/monthly/:year/:month` takes 1–12. The API layer handles the conversion.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Fonts are under the SIL Open Font License, see `assets/licenses/`.
