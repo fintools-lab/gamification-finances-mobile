@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useTheme, type ColorTokens } from '../theme';
+import { useTheme, type ColorName } from '../theme';
 import { AppText } from './AppText';
 import { Money } from './Money';
 
@@ -12,14 +12,14 @@ export const StatTile = ({
 }: {
   label: string;
   amount: number;
-  color?: keyof ColorTokens;
+  color?: ColorName;
 }) => {
   const { colors, radius } = useTheme();
   return (
     <View
       style={[
         styles.tile,
-        { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius.xl },
+        { backgroundColor: colors.card, borderColor: colors.border, borderRadius: radius['2xl'] },
       ]}>
       <AppText variant="caption" color="mutedForeground">
         {label}

@@ -72,7 +72,7 @@ export const DashboardScreen = ({ navigation }: TabScreenProps<'Dashboard'>) => 
         ) : accounts.isError ? (
           <ErrorState error={accounts.error} onRetry={accounts.refetch} />
         ) : (
-          <Money amount={totalBalance(accounts.data ?? [])} variant="moneyLarge" />
+          <Money amount={totalBalance(accounts.data ?? [])} variant="moneyLg" />
         )}
         <AppText variant="caption" color="mutedForeground">
           across {accounts.data?.length ?? 0} accounts
