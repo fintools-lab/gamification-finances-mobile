@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useTheme, withAlpha, type ColorTokens } from '../theme';
+import { useTheme, withAlpha, type ColorName } from '../theme';
 import { AppText } from './AppText';
 
 export interface BadgeProps {
   label: string;
-  tone?: keyof Pick<
-    ColorTokens,
+  tone?: Extract<
+    ColorName,
     'level' | 'xp' | 'streak' | 'income' | 'expense' | 'savings' | 'mutedForeground'
   >;
   icon?: React.ReactNode;
