@@ -19,7 +19,7 @@ export const Card = ({ title, action, style, children, ...rest }: CardProps) => 
         {
           backgroundColor: colors.card,
           borderColor: colors.border,
-          borderRadius: radius.xl,
+          borderRadius: radius['2xl'],
           padding: spacing.card,
         },
         style,

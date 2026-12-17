@@ -236,3 +236,6 @@ vite.config.ts.timestamp-*
 # react-native-config: commit the template only
 !.env.example
 e2e/screenshots/
+
+# Vendored design-system package until it is published (see README)
+!third_party/*.tgz
