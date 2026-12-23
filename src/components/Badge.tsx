@@ -1,13 +1,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useTheme, withAlpha, type ColorTokens } from '../theme';
+import { useTheme, withAlpha, type ColorName } from '../theme';
 import { AppText } from './AppText';
 
 export interface BadgeProps {
   label: string;
-  tone?: keyof Pick<
-    ColorTokens,
+  tone?: Extract<
+    ColorName,
     'level' | 'xp' | 'streak' | 'income' | 'expense' | 'savings' | 'mutedForeground'
   >;
   icon?: React.ReactNode;
@@ -25,14 +25,6 @@ export const Badge = ({ label, tone = 'level', icon }: BadgeProps) => {
     </View>
   );
 };
-
-export const LevelBadge = ({ level }: { level: number }) => (
-  <Badge tone="level" label={`✦ Lv. ${level}`} />
-);
-
-export const StreakBadge = ({ days }: { days: number }) => (
-  <Badge tone="streak" label={days > 0 ? `🔥 ${days}-day streak` : '🔥 Start a streak'} />
-);
 
 const styles = StyleSheet.create({
   pill: {
