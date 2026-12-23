@@ -4,13 +4,15 @@ import {
   buildTheme as buildTokenTheme,
   type Theme as TokenTheme,
   type ThemeColors,
-} from '@fintools/tokens/native';
+} from '@fintools-lab/tokens/native';
+
+import { ThemeProvider as DesignSystemThemeProvider } from '@fintools-lab/ui-native';
 
 import { usePreferencesStore } from '../store/preferencesStore';
 
 /**
  * App-only color aliases on top of the design-system tokens. Keep this list
- * short; anything both platforms need belongs in @fintools/tokens.
+ * short; anything both platforms need belongs in @fintools-lab/tokens.
  */
 export interface AppColors extends ThemeColors {
   /**
@@ -38,13 +40,21 @@ const darkTheme = buildTheme(true);
 
 const ThemeContext = createContext<Theme>(lightTheme);
 
-/** Resolves the user's appearance preference (system / light / dark). */
+/**
+ * Resolves the user's appearance preference (system / light / dark) and hands
+ * the same theme to @fintools-lab/ui-native, so its components (XpBar,
+ * LevelBadge, StreakFlame…) follow the in-app setting, not just the system's.
+ */
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const system = useColorScheme();
   const mode = usePreferencesStore(s => s.themeMode);
   const dark = mode === 'system' ? system === 'dark' : mode === 'dark';
   const theme = useMemo(() => (dark ? darkTheme : lightTheme), [dark]);
-  return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={theme}>
+      <DesignSystemThemeProvider theme={theme}>{children}</DesignSystemThemeProvider>
+    </ThemeContext.Provider>
+  );
 };
 
 export const useTheme = (): Theme => useContext(ThemeContext);

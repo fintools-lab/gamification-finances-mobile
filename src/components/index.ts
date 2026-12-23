@@ -1,5 +1,5 @@
 export { AppText, type AppTextProps } from './AppText';
-export { Badge, LevelBadge, StreakBadge } from './Badge';
+export { Badge } from './Badge';
 export { Button } from './Button';
 export { Card } from './Card';
 export { Money } from './Money';
@@ -10,4 +10,3 @@ export { StatTile } from './StatTile';
 export { EmptyState, ErrorState, LoadingState } from './StateViews';
 export { TextField, type TextInputRef } from './TextField';
 export { TransactionRow } from './TransactionRow';
-export { XPProgressBar } from './XPProgressBar';

@@ -1,6 +1,6 @@
 /**
  * Theme for the app. Every value comes from the shared design system
- * (@fintools/tokens/native); this folder only adds the provider that follows
+ * (@fintools-lab/tokens/native); this folder only adds the provider that follows
  * the user's appearance preference and a few app-only aliases.
  */
 export {
@@ -14,7 +14,7 @@ export {
   touchTarget,
   withAlpha,
   type TextVariant,
-} from '@fintools/tokens/native';
+} from '@fintools-lab/tokens/native';
 export {
   buildTheme,
   ThemeProvider,

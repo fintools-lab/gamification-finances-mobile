@@ -1,18 +1,9 @@
+import { LevelBadge, StreakFlame, XpBar } from '@fintools-lab/ui-native';
 import React from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { env } from '../app/env';
-import {
-  AppText,
-  Button,
-  Card,
-  LevelBadge,
-  Money,
-  Screen,
-  SegmentedControl,
-  StreakBadge,
-  XPProgressBar,
-} from '../components';
+import { AppText, Button, Card, Money, Screen, SegmentedControl } from '../components';
 import { ACCOUNT_TYPE_LABELS, useAccounts } from '../features/accounts';
 import { useLogout, useSessionUser } from '../features/auth';
 import { usePlayerProgress } from '../features/gamification';
@@ -53,9 +44,9 @@ export const ProfileScreen = () => {
         </View>
         <View style={styles.badges}>
           <LevelBadge level={progress.level} />
-          <StreakBadge days={progress.streak} />
+          <StreakFlame days={progress.streak} atRisk={progress.streakAtRisk} size="sm" />
         </View>
-        <XPProgressBar
+        <XpBar
           current={progress.xpIntoLevel}
           max={progress.xpForNextLevel}
           level={progress.level}

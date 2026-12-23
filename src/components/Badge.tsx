@@ -26,14 +26,6 @@ export const Badge = ({ label, tone = 'level', icon }: BadgeProps) => {
   );
 };
 
-export const LevelBadge = ({ level }: { level: number }) => (
-  <Badge tone="level" label={`✦ Lv. ${level}`} />
-);
-
-export const StreakBadge = ({ days }: { days: number }) => (
-  <Badge tone="streak" label={days > 0 ? `🔥 ${days}-day streak` : '🔥 Start a streak'} />
-);
-
 const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',

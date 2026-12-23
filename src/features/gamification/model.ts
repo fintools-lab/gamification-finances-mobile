@@ -9,6 +9,7 @@ import { startOfDay } from '../../utils/format';
  *   Level  = going from level n to n+1 costs 100·n XP (100, 200, 300, …)
  *   Streak = consecutive days with ≥1 transaction, ending today
  *            (or yesterday — the streak survives until the day is over)
+ *   At risk = there's a streak but nothing logged today yet
  */
 
 export const XP_PER_TRANSACTION = 10;
@@ -112,8 +113,16 @@ export const computeAchievements = (input: {
   },
 ];
 
+/** True when at least one of `dates` falls on the same local day as `now`. */
+export const hasActivityToday = (dates: string[], now: Date = new Date()): boolean => {
+  const today = startOfDay(now).getTime();
+  return dates.some(d => startOfDay(new Date(d)).getTime() === today);
+};
+
 export interface PlayerProgress extends LevelInfo {
   streak: number;
+  /** The streak ends tonight unless something is logged today. */
+  streakAtRisk: boolean;
   achievements: Achievement[];
 }
 
@@ -125,13 +134,12 @@ export const computeProgress = (input: {
   now?: Date;
 }): PlayerProgress => {
   const info = levelFromXp(computeXp(input.transactionCount, input.netBalance));
-  const streak = computeStreak(
-    input.transactions.map(t => t.date),
-    input.now,
-  );
+  const dates = input.transactions.map(t => t.date);
+  const streak = computeStreak(dates, input.now);
   return {
     ...info,
     streak,
+    streakAtRisk: streak > 0 && !hasActivityToday(dates, input.now),
     achievements: computeAchievements({
       transactionCount: input.transactionCount,
       streak,
