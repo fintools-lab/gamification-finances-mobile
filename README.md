@@ -28,6 +28,8 @@ Screens: **Login**, **Dashboard** (balance, level/XP, streak, monthly budget, re
 
 ## Setup
 
+Use **npm** (pinned in `package.json` → `packageManager`); pnpm and yarn refuse to install here.
+
 The design-system packages (`@fintools-lab/*`) are private on GitHub Packages, so `npm install` needs a GitHub token with `read:packages` in `GITHUB_TOKEN` (`.npmrc` reads it). With the GitHub CLI: `gh auth refresh -h github.com --scopes read:packages` once, then:
 
 ```sh
