@@ -1,0 +1,5 @@
+# pnpm settings (not a monorepo). Kept here rather than in .npmrc because pnpm
+# drops the whole .npmrc when GITHUB_TOKEN isn't set.
+
+# React Native's Metro, Jest and CocoaPods/Gradle scripts expect a flat node_modules.
+nodeLinker: hoisted

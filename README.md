@@ -28,11 +28,13 @@ Screens: **Login**, **Dashboard** (balance, level/XP, streak, monthly budget, re
 
 ## Setup
 
-The design-system packages (`@fintools-lab/*`) are private on GitHub Packages, so `npm install` needs a GitHub token with `read:packages` in `GITHUB_TOKEN` (`.npmrc` reads it). With the GitHub CLI: `gh auth refresh -h github.com --scopes read:packages` once, then:
+Use **pnpm** (version pinned in `package.json` → `packageManager`; `corepack enable` picks it up). Settings live in `pnpm-workspace.yaml` (`nodeLinker: hoisted`, which React Native needs).
+
+The design-system packages (`@fintools-lab/*`) are private on GitHub Packages, so `pnpm install` needs a GitHub token with `read:packages` in `GITHUB_TOKEN` (`.npmrc` reads it). With the GitHub CLI: `gh auth refresh -h github.com --scopes read:packages` once, then:
 
 ```sh
 export GITHUB_TOKEN=$(gh auth token)
-npm install
+pnpm install
 
 # Config: copy the template (see "Environment" below)
 cp .env.example .env
@@ -52,14 +54,14 @@ cd ..
 Start Metro in one terminal:
 
 ```sh
-npm start
+pnpm start
 ```
 
 Then, in another:
 
 ```sh
-npm run ios        # iOS simulator   (or: npx react-native run-ios --simulator "iPhone 17")
-npm run android    # Android emulator/device (start an emulator first)
+pnpm ios        # iOS simulator   (or: pnpm exec react-native run-ios --simulator "iPhone 17")
+pnpm android    # Android emulator/device (start an emulator first)
 ```
 
 You can also open `ios/GamificationFinances.xcworkspace` in Xcode (the workspace, not the `.xcodeproj`).
@@ -74,7 +76,7 @@ Config lives in `.env` (git-ignored; `.env.example` is the template) and is read
 | `USE_MOCKS`    | `true`                                                            | `true` = in-memory demo data, no network; any password works |
 | `APP_ENV`      | `development`                                                     | `development` \| `staging` \| `production` label             |
 
-To use another file, set `ENVFILE`: `ENVFILE=.env.staging npm run ios` (on Android: `ENVFILE=.env.staging npm run android`).
+To use another file, set `ENVFILE`: `ENVFILE=.env.staging pnpm ios` (on Android: `ENVFILE=.env.staging pnpm android`).
 
 ### Pointing at a local API
 
@@ -83,7 +85,7 @@ To use another file, set `ENVFILE`: `ENVFILE=.env.staging npm run ios` (on Andro
    - iOS simulator: `API_BASE_URL=http://localhost:3000/api`
    - Android emulator: `API_BASE_URL=http://10.0.2.2:3000/api` (the emulator's alias for your Mac)
    - Physical device: `API_BASE_URL=http://<your-LAN-IP>:3000/api` (same Wi-Fi)
-3. Rebuild (`npm run ios` / `npm run android`).
+3. Rebuild (`pnpm ios` / `pnpm android`).
 
 Plain `http://` works in debug builds: iOS allows local networking in the template's ATS settings, and Android debug builds allow cleartext traffic. Use HTTPS for release builds.
 
@@ -91,16 +93,16 @@ Note: transactions are created against **the current month's budget** (the API r
 
 ## Scripts
 
-| Script                    | What it does                                |
-| ------------------------- | ------------------------------------------- |
-| `npm start`               | Metro bundler                               |
-| `npm run ios` / `android` | Build and run the app                       |
-| `npm run lint`            | ESLint (zero warnings allowed)              |
-| `npm run typecheck`       | `tsc --noEmit`                              |
-| `npm test`                | Jest                                        |
-| `npm run format`          | Prettier write (`format:check` in CI)       |
-| `npm run pods`            | `bundle install && bundle exec pod install` |
-| `npm run link-assets`     | Re-link `assets/fonts` into iOS/Android     |
+| Script                 | What it does                                |
+| ---------------------- | ------------------------------------------- |
+| `pnpm start`           | Metro bundler                               |
+| `pnpm ios` / `android` | Build and run the app                       |
+| `pnpm lint`            | ESLint (zero warnings allowed)              |
+| `pnpm typecheck`       | `tsc --noEmit`                              |
+| `pnpm test`            | Jest                                        |
+| `pnpm format`          | Prettier write (`format:check` in CI)       |
+| `pnpm pods`            | `bundle install && bundle exec pod install` |
+| `pnpm link-assets`     | Re-link `assets/fonts` into iOS/Android     |
 
 CI (`.github/workflows/ci.yml`) runs lint, Prettier, typecheck and tests on every PR and on pushes to `main`.
 
@@ -144,7 +146,7 @@ e2e/              Maestro flows
 
 ### Notes
 
-- **Design system**: tokens (colors, spacing, radius, fonts, text styles, motion, elevation) come from [`@fintools-lab/tokens`](https://github.com/fintools-lab/design-system/tree/main/packages/tokens), the same source the web uses. Don't hard-code hex values; read them from `useTheme()`. The only app-specific color is `errorText` (see `src/theme/ThemeProvider.tsx`). Gamification UI (`XpBar`, `LevelBadge`, `StreakFlame`) comes from [`@fintools-lab/ui-native`](https://github.com/fintools-lab/design-system/tree/main/packages/ui-native); the app's `ThemeProvider` passes its theme down, so those components follow the in-app light/dark setting. To try an unreleased design-system change, `pnpm build && npm pack` in the package and `npm install` the tarball, but don't commit it.
+- **Design system**: tokens (colors, spacing, radius, fonts, text styles, motion, elevation) come from [`@fintools-lab/tokens`](https://github.com/fintools-lab/design-system/tree/main/packages/tokens), the same source the web uses. Don't hard-code hex values; read them from `useTheme()`. The only app-specific color is `errorText` (see `src/theme/ThemeProvider.tsx`). Gamification UI (`XpBar`, `LevelBadge`, `StreakFlame`) comes from [`@fintools-lab/ui-native`](https://github.com/fintools-lab/design-system/tree/main/packages/ui-native); the app's `ThemeProvider` passes its theme down, so those components follow the in-app light/dark setting. To try an unreleased design-system change, `pnpm build && pnpm pack` in the package and `pnpm add` the tarball, but don't commit it.
 - **Mock mode** (`USE_MOCKS=true`) answers the same paths with the same JSON shapes as the API (`src/api/mocks/server.ts`), so screens don't know the difference. Data resets when the app reloads.
 - **Gamification** (level, XP, streak, achievements) is computed on the client from the user's transactions (`src/features/gamification/model.ts`) because the API doesn't track XP yet. Rules: 10 XP per transaction plus 1 XP per $100 of positive net balance. Going from level _n_ to _n+1_ costs 100·_n_ XP. The streak counts consecutive days with at least one transaction.
 - **Goals** are client-side (zustand, seeded with samples, not persisted) until the API has a goals resource.
