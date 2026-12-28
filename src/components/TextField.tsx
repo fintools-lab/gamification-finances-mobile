@@ -29,15 +29,15 @@ export const TextField = forwardRef<TextInputRef, TextFieldProps>(
             {
               color: colors.foreground,
               backgroundColor: colors.muted,
-              borderColor: error ? colors.danger : colors.border,
-              borderRadius: radius.lg,
+              borderColor: error ? colors.errorText : colors.border,
+              borderRadius: radius.xl,
             },
             style,
           ]}
           {...rest}
         />
         {error ? (
-          <AppText variant="caption" color="danger" accessibilityRole="alert">
+          <AppText variant="caption" color="errorText" accessibilityRole="alert">
             {error}
           </AppText>
         ) : null}

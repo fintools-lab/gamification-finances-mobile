@@ -1,4 +1,5 @@
 import { Plus } from 'lucide-react-native';
+import { LevelBadge, StreakFlame, XpBar } from '@fintools-lab/ui-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,15 +8,12 @@ import {
   Card,
   EmptyState,
   ErrorState,
-  LevelBadge,
   LoadingState,
   Money,
   ProgressBar,
   Screen,
   StatTile,
-  StreakBadge,
   TransactionRow,
-  XPProgressBar,
 } from '../components';
 import { totalBalance, useAccounts } from '../features/accounts';
 import { useSessionUser } from '../features/auth';
@@ -72,7 +70,7 @@ export const DashboardScreen = ({ navigation }: TabScreenProps<'Dashboard'>) => 
         ) : accounts.isError ? (
           <ErrorState error={accounts.error} onRetry={accounts.refetch} />
         ) : (
-          <Money amount={totalBalance(accounts.data ?? [])} variant="moneyLarge" />
+          <Money amount={totalBalance(accounts.data ?? [])} variant="moneyLg" />
         )}
         <AppText variant="caption" color="mutedForeground">
           across {accounts.data?.length ?? 0} accounts
@@ -82,10 +80,10 @@ export const DashboardScreen = ({ navigation }: TabScreenProps<'Dashboard'>) => 
       <Card testID="dashboard-progress">
         <View style={styles.badges}>
           <LevelBadge level={progress.level} />
-          <StreakBadge days={progress.streak} />
+          <StreakFlame days={progress.streak} atRisk={progress.streakAtRisk} size="sm" />
         </View>
         <View style={styles.gap}>
-          <XPProgressBar
+          <XpBar
             current={progress.xpIntoLevel}
             max={progress.xpForNextLevel}
             level={progress.level}

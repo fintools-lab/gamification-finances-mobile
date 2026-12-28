@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({
             style={[
               styles.option,
               {
-                borderRadius: radius.pill,
+                borderRadius: radius.full,
                 borderColor: selected ? tint : colors.border,
                 backgroundColor: selected ? tint : colors.muted,
               },

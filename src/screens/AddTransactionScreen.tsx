@@ -150,7 +150,7 @@ export const AddTransactionScreen = ({ navigation, route }: AppScreenProps<'AddT
                 options={(accounts.data ?? []).map(a => ({ value: a.id, label: a.name }))}
               />
               {fieldState.error ? (
-                <AppText variant="caption" color="danger">
+                <AppText variant="caption" color="errorText">
                   {fieldState.error.message}
                 </AppText>
               ) : null}
@@ -181,7 +181,7 @@ export const AddTransactionScreen = ({ navigation, route }: AppScreenProps<'AddT
             : 'There is no budget for this month yet. Create one in the web app first.'}
         </AppText>
         {create.isError ? (
-          <AppText color="danger" accessibilityRole="alert">
+          <AppText color="errorText" accessibilityRole="alert">
             {errorMessage(create.error)}
           </AppText>
         ) : null}

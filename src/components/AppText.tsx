@@ -1,11 +1,11 @@
 import React from 'react';
 import { Text, type TextProps } from 'react-native';
 
-import { useTheme, type ColorTokens, type TextVariant } from '../theme';
+import { useTheme, type ColorName, type TextVariant } from '../theme';
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
-  color?: keyof ColorTokens;
+  color?: ColorName;
 }
 
 /** Text with the brand fonts and theme colors. Use instead of <Text>. */

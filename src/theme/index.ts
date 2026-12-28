@@ -1,4 +1,25 @@
-export { darkColors, lightColors, withAlpha, type ColorTokens } from './colors';
-export { radius, spacing } from './spacing';
-export { fonts, textVariants, type TextVariant } from './typography';
-export { buildTheme, ThemeProvider, useTheme, type Theme } from './ThemeProvider';
+/**
+ * Theme for the app. Every value comes from the shared design system
+ * (@fintools-lab/tokens/native); this folder only adds the provider that follows
+ * the user's appearance preference and a few app-only aliases.
+ */
+export {
+  elevation,
+  fonts,
+  motion,
+  radius,
+  space,
+  spacing,
+  text as textVariants,
+  touchTarget,
+  withAlpha,
+  type TextVariant,
+} from '@fintools-lab/tokens/native';
+export {
+  buildTheme,
+  ThemeProvider,
+  useTheme,
+  type AppColors,
+  type ColorName,
+  type Theme,
+} from './ThemeProvider';

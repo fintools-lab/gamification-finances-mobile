@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  # @fintools-lab/* design-system packages live on GitHub Packages
+  packages: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -21,6 +26,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        env:
+          # PACKAGES_READ_TOKEN: a read:packages token, used until the
+          # @fintools-lab packages grant this repo Actions access. Falls back to
+          # the workflow token when the secret isn't set.
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Lint
         run: npm run lint
       - name: Prettier

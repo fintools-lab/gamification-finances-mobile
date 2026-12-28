@@ -3,6 +3,7 @@ import {
   computeProgress,
   computeStreak,
   computeXp,
+  hasActivityToday,
   levelFromXp,
 } from './model';
 
@@ -64,6 +65,28 @@ describe('achievements', () => {
     const unlocked = list.filter(a => a.unlocked).map(a => a.id);
     expect(unlocked).toEqual(['first-step', 'on-fire', 'saver']);
   });
+});
+
+describe('hasActivityToday', () => {
+  const now = new Date(2026, 4, 10, 18, 0);
+  it('is true when something was logged today', () => {
+    expect(hasActivityToday([new Date(2026, 4, 10, 8).toISOString()], now)).toBe(true);
+  });
+  it('is false when the last activity was yesterday', () => {
+    expect(hasActivityToday([new Date(2026, 4, 9, 23).toISOString()], now)).toBe(false);
+  });
+});
+
+it('marks the streak at risk when today has no activity yet', () => {
+  const p = computeProgress({
+    transactions: [{ date: new Date(2026, 4, 9, 12).toISOString() }],
+    transactionCount: 1,
+    netBalance: 0,
+    savingsRate: 0,
+    now: new Date(2026, 4, 10, 18, 0),
+  });
+  expect(p.streak).toBe(1);
+  expect(p.streakAtRisk).toBe(true);
 });
 
 it('computeProgress combines level, streak and achievements', () => {

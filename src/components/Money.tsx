@@ -7,7 +7,7 @@ import { AppText, type AppTextProps } from './AppText';
 
 export interface MoneyProps extends Omit<AppTextProps, 'children' | 'variant'> {
   amount: number;
-  variant?: Extract<TextVariant, 'money' | 'moneyLarge'>;
+  variant?: Extract<TextVariant, 'money' | 'moneyLg'>;
   signed?: boolean;
 }
 

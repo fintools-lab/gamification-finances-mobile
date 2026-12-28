@@ -77,7 +77,7 @@ export const LoginScreen = () => {
             )}
           />
           {login.isError ? (
-            <AppText color="danger" accessibilityRole="alert">
+            <AppText color="errorText" accessibilityRole="alert">
               {errorMessage(login.error)}
             </AppText>
           ) : null}

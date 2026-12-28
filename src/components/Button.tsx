@@ -34,7 +34,7 @@ export const Button = ({
         styles.base,
         {
           backgroundColor: bg,
-          borderRadius: radius.lg,
+          borderRadius: radius.xl,
           opacity: isDisabled ? 0.6 : state.pressed ? 0.85 : 1,
         },
         typeof style === 'function' ? style(state) : style,

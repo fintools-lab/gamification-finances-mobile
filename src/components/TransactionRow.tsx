@@ -20,7 +20,7 @@ export const TransactionRow = ({ tx }: { tx: Transaction }) => {
           styles.icon,
           {
             backgroundColor: income ? colors.incomeSubtle : colors.expenseSubtle,
-            borderRadius: radius.lg,
+            borderRadius: radius.xl,
           },
         ]}>
         <Icon size={18} color={tone} />
