@@ -21,21 +21,22 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version from package.json "packageManager"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
         env:
           # PACKAGES_READ_TOKEN: a read:packages token, used until the
           # @fintools-lab packages grant this repo Actions access. Falls back to
           # the workflow token when the secret isn't set.
           GITHUB_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Lint
-        run: npm run lint
+        run: pnpm lint
       - name: Prettier
-        run: npm run format:check
+        run: pnpm format:check
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm typecheck
       - name: Test
-        run: npm test -- --ci
+        run: pnpm test --ci
