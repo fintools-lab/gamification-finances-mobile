@@ -1,5 +1,5 @@
 /* Native-module mocks for Jest. Tests run with USE_MOCKS=true and no latency. */
-import { setMockLatency } from '../src/api/mocks/server';
+import { setMockLatency } from '@/api/mocks/server';
 
 jest.mock('react-native-config', () => ({
   __esModule: true,
@@ -52,7 +52,7 @@ setMockLatency(0);
 
 // react-query schedules 5-minute garbage-collection timers that keep Jest
 // alive after the run. gcTime: Infinity schedules none.
-jest.mock('../src/app/queryClient', () => {
+jest.mock('@/app/queryClient', () => {
   const actual = jest.requireActual('../src/app/queryClient');
   return {
     ...actual,

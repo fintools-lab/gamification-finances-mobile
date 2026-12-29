@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { resetMockDb } from '../api/mocks/server';
-import { useAuthStore } from '../store/authStore';
+import { resetMockDb } from '@/api/mocks/server';
+import { useAuthStore } from '@/features/auth';
 import { App } from './App';
 
 /**

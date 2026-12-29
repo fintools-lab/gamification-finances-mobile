@@ -122,29 +122,36 @@ adb shell am start -a android.intent.action.VIEW -d gamificationfinances://budge
 
 ## Project structure
 
+Feature-sliced, the same architecture as the [web app](https://github.com/fintools-lab/gamification-finances). Rules for where code goes are in [`CLAUDE.md`](CLAUDE.md).
+
 ```
 src/
-├── app/          App root: providers, react-query client, env config
-├── navigation/   Root auth gate, auth stack, app stack + bottom tabs, deep links, route types
-├── screens/      One component per screen (Login, Dashboard, Transactions, AddTransaction, Budgets, Goals, Profile)
-├── components/   Reusable UI (AppText, Card, Button, TextField, ProgressBar, XPProgressBar, badges, Money…)
-├── features/     Domain modules: <feature>/api.ts (endpoints), hooks.ts (react-query), model/schema (pure logic)
-│   ├── auth/  accounts/  budgets/  transactions/  gamification/  goals/
-├── api/          HTTP client, errors, API types, query keys, keychain token storage, mocks/ (demo data + mock server)
-├── store/        zustand stores: auth session, preferences, goals
-├── theme/        ThemeProvider + re-exports of the shared design tokens (@fintools-lab/tokens/native)
-├── hooks/        Cross-cutting hooks (pull-to-refresh, app-state focus for react-query)
-└── utils/        Formatting (MXN money, dates, months)
-assets/fonts/     Brand fonts (OFL licenses in assets/licenses/)
-jest/setup.tsx    Jest mocks for native modules
-e2e/              Maestro flows
+├── app/              App shell: App.tsx (providers), react-query client, navigation/ (auth gate, stacks, tabs, deep links, route types)
+├── screens/<route>/  Thin screens (index.tsx, default export): read navigation params, compose features
+├── features/<domain>/  Public API = index.ts barrel; import other features only through it
+│   ├── api/          *Fetchers.ts (HTTP calls) + *Queries.ts (react-query hooks)
+│   ├── components/   Domain UI (cards, lists, forms)
+│   ├── hooks/        Domain hooks that compose api/ + store/
+│   ├── store/        zustand slice, client state only
+│   └── model/        Types, pure functions, zod schemas (+ tests)
+│   (accounts, auth, budgets, gamification, goals, profile, transactions)
+├── components/ui/    Design-system primitives (AppText, Button, Card, Money, ProgressBar, Screen, TextField…)
+├── shared/           Domain-free: theme/ (ThemeProvider on @fintools-lab/tokens), hooks/, preferences/
+├── api/              HTTP client, errors, API types, query keys (one registry), mocks/ (demo data + mock server)
+├── config/           env, session token for the API client, keychain token storage
+└── lib/              Formatting (MXN money, dates, months)
+assets/fonts/         Brand fonts (OFL licenses in assets/licenses/)
+jest/setup.tsx        Jest mocks for native modules
+e2e/                  Maestro flows
 ```
+
+Imports use the `@/` alias for `src/` (`babel-plugin-module-resolver` + `tsconfig.json` paths) and only flow downward: `app → screens → features → components/ui → shared → api → config / lib`.
 
 ### Notes
 
-- **Design system**: tokens (colors, spacing, radius, fonts, text styles, motion, elevation) come from [`@fintools-lab/tokens`](https://github.com/fintools-lab/design-system/tree/main/packages/tokens), the same source the web uses. Don't hard-code hex values; read them from `useTheme()`. The only app-specific color is `errorText` (see `src/theme/ThemeProvider.tsx`). Gamification UI (`XpBar`, `LevelBadge`, `StreakFlame`) comes from [`@fintools-lab/ui-native`](https://github.com/fintools-lab/design-system/tree/main/packages/ui-native); the app's `ThemeProvider` passes its theme down, so those components follow the in-app light/dark setting. To try an unreleased design-system change, `pnpm build && pnpm pack` in the package and `pnpm add` the tarball, but don't commit it.
+- **Design system**: tokens (colors, spacing, radius, fonts, text styles, motion, elevation) come from [`@fintools-lab/tokens`](https://github.com/fintools-lab/design-system/tree/main/packages/tokens), the same source the web uses. Don't hard-code hex values; read them from `useTheme()`. The only app-specific color is `errorText` (see `src/shared/theme/ThemeProvider.tsx`). Gamification UI (`XpBar`, `LevelBadge`, `StreakFlame`) comes from [`@fintools-lab/ui-native`](https://github.com/fintools-lab/design-system/tree/main/packages/ui-native); the app's `ThemeProvider` passes its theme down, so those components follow the in-app light/dark setting. To try an unreleased design-system change, `pnpm build && pnpm pack` in the package and `pnpm add` the tarball, but don't commit it.
 - **Mock mode** (`USE_MOCKS=true`) answers the same paths with the same JSON shapes as the API (`src/api/mocks/server.ts`), so screens don't know the difference. Data resets when the app reloads.
-- **Gamification** (level, XP, streak, achievements) is computed on the client from the user's transactions (`src/features/gamification/model.ts`) because the API doesn't track XP yet. Rules: 10 XP per transaction plus 1 XP per $100 of positive net balance. Going from level _n_ to _n+1_ costs 100·_n_ XP. The streak counts consecutive days with at least one transaction.
+- **Gamification** (level, XP, streak, achievements) is computed on the client from the user's transactions (`src/features/gamification/model/progress.ts`) because the API doesn't track XP yet. Rules: 10 XP per transaction plus 1 XP per $100 of positive net balance. Going from level _n_ to _n+1_ costs 100·_n_ XP. The streak counts consecutive days with at least one transaction.
 - **Goals** are client-side (zustand, seeded with samples, not persisted) until the API has a goals resource.
 - **Months**: budgets use 0-based months (like JS `Date`); `/transactions/monthly/:year/:month` takes 1–12. The API layer handles the conversion.
 

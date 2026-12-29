@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 
-import { ApiError } from '../api/errors';
+import { ApiError } from '@/api/errors';
 
 /** Don't retry what retrying can't fix (4xx); retry network blips twice. */
 export const shouldRetry = (failureCount: number, error: unknown): boolean => {

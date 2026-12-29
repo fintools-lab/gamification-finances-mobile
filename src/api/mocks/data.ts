@@ -1,5 +1,4 @@
-import type { SavingsGoal } from '../../features/goals/model';
-import type { Account, Budget, Transaction, UserProfile } from '../types';
+import type { Account, Budget, Transaction, UserProfile } from '@/api/types';
 
 /**
  * Sample data for USE_MOCKS=true. Dates are relative to "today" so the
@@ -207,30 +206,3 @@ export const mockTransactions: Transaction[] = seeds.map(
     };
   },
 );
-
-export const mockGoals: SavingsGoal[] = [
-  {
-    id: 'goal-1',
-    name: 'Fondo de emergencia',
-    emoji: '🛟',
-    target: 60000,
-    saved: 42300,
-    deadline: undefined,
-  },
-  {
-    id: 'goal-2',
-    name: 'Viaje a Oaxaca',
-    emoji: '🏝️',
-    target: 15000,
-    saved: 6200,
-    deadline: undefined,
-  },
-  {
-    id: 'goal-3',
-    name: 'Laptop nueva',
-    emoji: '💻',
-    target: 28000,
-    saved: 3500,
-    deadline: undefined,
-  },
-];
