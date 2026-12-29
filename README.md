@@ -39,15 +39,11 @@ pnpm install
 # Config: copy the template (see "Environment" below)
 cp .env.example .env
 
-# iOS native dependencies
-cd ios
-bundle install
-bundle exec pod install
-cd ..
+# iOS native dependencies (Ruby gems + CocoaPods)
+pnpm pods
 ```
 
-> **Gem build errors on macOS** (`tapi error: malformed file`, `unknown architecture arm64e`): Ruby is picking up a Command Line Tools SDK that its linker can't read. Point it at the Xcode SDK and retry:
-> `export SDKROOT=$(xcrun --sdk macosx --show-sdk-path) && bundle install`
+> `pnpm pods` builds the gems against **Xcode's** macOS SDK (`SDKROOT=$(xcrun --sdk macosx --show-sdk-path)`). Without it, a Ruby built against a newer Command Line Tools SDK fails with `tapi error: malformed file` / `unknown architecture arm64e`. If you run `bundle install` by hand, export `SDKROOT` the same way first.
 
 ## Running
 
@@ -93,16 +89,16 @@ Note: transactions are created against **the current month's budget** (the API r
 
 ## Scripts
 
-| Script                 | What it does                                |
-| ---------------------- | ------------------------------------------- |
-| `pnpm start`           | Metro bundler                               |
-| `pnpm ios` / `android` | Build and run the app                       |
-| `pnpm lint`            | ESLint (zero warnings allowed)              |
-| `pnpm typecheck`       | `tsc --noEmit`                              |
-| `pnpm test`            | Jest                                        |
-| `pnpm format`          | Prettier write (`format:check` in CI)       |
-| `pnpm pods`            | `bundle install && bundle exec pod install` |
-| `pnpm link-assets`     | Re-link `assets/fonts` into iOS/Android     |
+| Script                 | What it does                                                   |
+| ---------------------- | -------------------------------------------------------------- |
+| `pnpm start`           | Metro bundler                                                  |
+| `pnpm ios` / `android` | Build and run the app                                          |
+| `pnpm lint`            | ESLint (zero warnings allowed)                                 |
+| `pnpm typecheck`       | `tsc --noEmit`                                                 |
+| `pnpm test`            | Jest                                                           |
+| `pnpm format`          | Prettier write (`format:check` in CI)                          |
+| `pnpm pods`            | `bundle install && bundle exec pod install` (with Xcode's SDK) |
+| `pnpm link-assets`     | Re-link `assets/fonts` into iOS/Android                        |
 
 CI (`.github/workflows/ci.yml`) runs lint, Prettier, typecheck and tests on every PR and on pushes to `main`.
 
