@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "link-assets": "react-native-asset",
-    "pods": "cd ios && bundle install && bundle exec pod install"
+    "pods": "cd ios && export SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" && bundle install && bundle exec pod install"
   },
   "dependencies": {
     "@fintools-lab/tokens": "^0.1.0",
