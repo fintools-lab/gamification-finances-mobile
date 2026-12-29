@@ -1,14 +1,30 @@
 import type { TransactionQuery } from './types';
 
-/** One place for every react-query key, so invalidation stays consistent. */
+/**
+ * The single query-key registry (same shape as the web app's). Never write a
+ * query key inline.
+ *
+ * Keys are hierarchical: invalidating a prefix invalidates everything under it
+ * — `transactions.all` also refreshes lists, the summary and monthly totals.
+ */
 export const queryKeys = {
-  me: ['auth', 'me'] as const,
-  accounts: ['accounts'] as const,
-  budgets: ['budgets'] as const,
+  user: {
+    all: ['user'] as const,
+    /** The signed-in user (`/auth/me`) — also verifies the stored token. */
+    me: () => ['user', 'me'] as const,
+  },
+  accounts: {
+    all: ['accounts'] as const,
+    list: () => ['accounts', 'list'] as const,
+  },
+  budgets: {
+    all: ['budgets'] as const,
+    list: () => ['budgets', 'list'] as const,
+  },
   transactions: {
     all: ['transactions'] as const,
-    list: (q: TransactionQuery = {}) => ['transactions', 'list', q] as const,
-    summary: ['transactions', 'summary'] as const,
+    list: (query: TransactionQuery = {}) => ['transactions', 'list', query] as const,
+    summary: () => ['transactions', 'summary'] as const,
     monthly: (year: number, month: number) => ['transactions', 'monthly', year, month] as const,
   },
 };

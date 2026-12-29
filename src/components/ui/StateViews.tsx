@@ -1,8 +1,8 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { errorMessage } from '@/api/errors';
 import { useTheme } from '@/shared/theme';
+import { toUserMessage } from '@/shared/errors';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
@@ -39,7 +39,7 @@ export const ErrorState = ({ error, onRetry }: { error: unknown; onRetry?: () =>
   <View style={styles.center}>
     <AppText variant="heading">Couldn't load this</AppText>
     <AppText color="mutedForeground" style={styles.centerText}>
-      {errorMessage(error)}
+      {toUserMessage(error)}
     </AppText>
     {onRetry ? <Button label="Try again" variant="secondary" onPress={onRetry} /> : null}
   </View>

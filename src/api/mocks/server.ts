@@ -1,4 +1,4 @@
-import { ApiError } from '@/api/errors';
+import { AppError } from '@/shared/errors';
 import type {
   CreateTransactionRequest,
   FinancialSummary,
@@ -42,7 +42,7 @@ const ok = <T>(data: T, message = 'OK') => ({ success: true, message, data });
 
 const requireAuth = (req: MockRequest) => {
   if (!req.token) {
-    throw new ApiError({ status: 401, code: 'NO_TOKEN', message: 'Access token required' });
+    throw new AppError({ status: 401, code: 'NO_TOKEN', message: 'Access token required' });
   }
 };
 
@@ -71,14 +71,14 @@ const routes: Array<[method: string, pattern: RegExp, handler: Handler]> = [
     req => {
       const { email, password } = (req.body ?? {}) as { email?: string; password?: string };
       if (!email || !password) {
-        throw new ApiError({
+        throw new AppError({
           status: 400,
           code: 'VALIDATION_ERROR',
           message: 'Email and password are required',
         });
       }
       if (password === 'wrong-password') {
-        throw new ApiError({
+        throw new AppError({
           status: 401,
           code: 'INVALID_CREDENTIALS',
           message: 'Invalid email or password',
@@ -179,7 +179,7 @@ const routes: Array<[method: string, pattern: RegExp, handler: Handler]> = [
       const account = db.accounts.find(a => a.id === body.accountId);
       const budget = mockBudgets.find(b => b.id === body.budgetId);
       if (!account || !budget) {
-        throw new ApiError({
+        throw new AppError({
           status: 404,
           code: 'NOT_FOUND',
           message: 'Account or budget not found',
@@ -223,7 +223,7 @@ export async function mockRequest<T>(method: string, path: string, req: MockRequ
     const match = method === m ? pattern.exec(path) : null;
     if (match) return handler(req, match.slice(1)) as T;
   }
-  throw new ApiError({
+  throw new AppError({
     status: 404,
     code: 'NOT_FOUND',
     message: `Mock route not found: ${method} ${path}`,

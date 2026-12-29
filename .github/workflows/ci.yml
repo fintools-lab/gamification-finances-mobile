@@ -32,6 +32,8 @@ jobs:
           # @fintools-lab packages grant this repo Actions access. Falls back to
           # the workflow token when the secret isn't set.
           GITHUB_TOKEN: ${{ secrets.PACKAGES_READ_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: API client matches the contract
+        run: pnpm api:check
       - name: Lint
         run: pnpm lint
       - name: Prettier

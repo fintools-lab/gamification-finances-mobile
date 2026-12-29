@@ -1,7 +1,9 @@
 /**
- * API types, mirrored from api-gamification-finances (Swagger at
- * /api-docs, Prisma schema, controllers). Amounts are MXN floats; the API
- * stores cents internally and converts on the way out.
+ * API types. Routes in the OpenAPI contract use the generated models
+ * (src/api/generated/models); the rest are mirrored by hand from
+ * api-gamification-finances until their routes land in the spec
+ * (`TODO(openapi)`). Amounts are MXN floats; the API stores cents internally
+ * and converts on the way out.
  */
 
 /** Standard envelope: `{ success, message, data }`. */
@@ -19,38 +21,16 @@ export interface Pagination {
 }
 
 // ── Auth / users ────────────────────────────────────────────────────────────
+// Generated from the OpenAPI contract (`pnpm api:gen`); re-exported here so
+// the rest of the app keeps importing types from one place.
 
-export type UserRole = 'user' | 'admin';
-
-/** `user` in the POST /auth/login response. */
-export interface SessionUser {
-  id: string;
-  email: string;
-  name: string;
-  role: UserRole;
-}
-
-/** GET /auth/me — the profile is spread at the top level next to `success`. */
-export interface UserProfile extends SessionUser {
-  isActive: boolean;
-  lastLogin?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface LoginResponse {
-  success: boolean;
-  message?: string;
-  token: string;
-  /** Token lifetime in seconds. */
-  expiresIn: number;
-  user: SessionUser;
-}
+export type {
+  LoginRequest,
+  LoginResponse,
+  UserBasicInfo as SessionUser,
+  UserProfile,
+} from './generated/models';
+export type { UserBasicInfoRole as UserRole } from './generated/models';
 
 // ── Accounts ────────────────────────────────────────────────────────────────
 

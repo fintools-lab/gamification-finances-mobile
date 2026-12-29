@@ -13,7 +13,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "link-assets": "react-native-asset",
-    "pods": "cd ios && export SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" && bundle install && bundle exec pod install"
+    "pods": "cd ios && export SDKROOT=\"$(xcrun --sdk macosx --show-sdk-path)\" && bundle install && bundle exec pod install",
+    "api:pull": "node scripts/api-pull.mjs",
+    "api:gen": "orval && prettier --loglevel warn --write src/api/generated && node scripts/api-endpoints.mjs && prettier --loglevel warn --write src/api/ENDPOINTS.md",
+    "api:sync": "pnpm api:pull && pnpm api:gen",
+    "api:check": "node scripts/api-check.mjs",
+    "api:drift": "node scripts/api-pull.mjs --check"
   },
   "dependencies": {
     "@fintools-lab/tokens": "^0.1.0",
@@ -54,6 +59,7 @@
     "babel-plugin-module-resolver": "^5.0.3",
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
+    "orval": "^8.57.0",
     "prettier": "2.8.8",
     "react-native-asset": "^2.3.0",
     "react-test-renderer": "19.3.0",

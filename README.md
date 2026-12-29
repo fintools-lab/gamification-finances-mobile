@@ -10,7 +10,7 @@ Built with the **React Native CLI** (not Expo), React Native 0.89 and TypeScript
 | Server state  | @tanstack/react-query                                                      |
 | Client state  | zustand (session, preferences, local goals)                                |
 | Forms         | react-hook-form + zod                                                      |
-| API client    | typed `fetch` wrapper (`src/api/client.ts`)                                |
+| API client    | Orval-generated from the backend's OpenAPI spec (`src/api/generated`)      |
 | Config        | react-native-config (`.env`)                                               |
 | Token storage | react-native-keychain (iOS Keychain / Android Keystore)                    |
 | Icons         | lucide-react-native (same icon set as the web app)                         |
@@ -136,8 +136,8 @@ src/
 │   └── model/        Types, pure functions, zod schemas (+ tests)
 │   (accounts, auth, budgets, gamification, goals, profile, transactions)
 ├── components/ui/    Design-system primitives (AppText, Button, Card, Money, ProgressBar, Screen, TextField…)
-├── shared/           Domain-free: theme/ (ThemeProvider on @fintools-lab/tokens), hooks/, preferences/
-├── api/              HTTP client, errors, API types, query keys (one registry), mocks/ (demo data + mock server)
+├── shared/           Domain-free: errors/ (AppError, toUserMessage), theme/ (ThemeProvider on @fintools-lab/tokens), hooks/, preferences/
+├── api/              generated/ (Orval client), transport, orval-mutator, legacy-client, types, query keys, mocks/
 ├── config/           env, session token for the API client, keychain token storage
 └── lib/              Formatting (MXN money, dates, months)
 assets/fonts/         Brand fonts (OFL licenses in assets/licenses/)
@@ -145,7 +145,20 @@ jest/setup.tsx        Jest mocks for native modules
 e2e/                  Maestro flows
 ```
 
-Imports use the `@/` alias for `src/` (`babel-plugin-module-resolver` + `tsconfig.json` paths) and only flow downward: `app → screens → features → components/ui → shared → api → config / lib`.
+Imports use the `@/` alias for `src/` (`babel-plugin-module-resolver` + `tsconfig.json` paths) and only flow downward: `app → screens → features → components/ui → api → shared → config / lib`.
+
+### API contract
+
+The backend's OpenAPI spec is the source of truth. A copy lives in `openapi/openapi.json` (committed) and Orval generates `src/api/generated/` from it, same as the web app.
+
+| Command          | What it does                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm api:sync`  | Pull the spec, regenerate the client and `src/api/ENDPOINTS.md`. Read the git diff: that's what changed.                              |
+| `pnpm api:pull`  | Only pull. Source: `API_SPEC_REF=<branch>` from GitHub, else the sibling `../api-gamification-finances` checkout, else `development`. |
+| `pnpm api:gen`   | Only regenerate from the committed spec.                                                                                              |
+| `pnpm api:check` | CI: fails if the generated client doesn't match the committed spec. Never edit `src/api/generated` by hand.                           |
+
+`src/api/ENDPOINTS.md` lists every endpoint with its generated function. Routes that aren't in the spec yet (accounts, budgets, transactions) go through `src/api/legacy-client.ts` from fetchers marked `TODO(openapi)`. Both paths share `src/api/transport.ts` (base URL, token, mock mode, timeout) and throw an `AppError` from `@/shared/errors` built from the backend's error body; show it with `toUserMessage(error)`.
 
 ### Notes
 

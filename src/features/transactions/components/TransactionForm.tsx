@@ -3,12 +3,12 @@ import React, { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
-import { errorMessage } from '@/api/errors';
 import type { Budget, TransactionType } from '@/api/types';
 import { AppText, Button, SegmentedControl, TextField } from '@/components/ui';
 import { useAccounts } from '@/features/accounts';
 import { formatMonth, toIsoDate } from '@/lib/format';
 import { useTheme } from '@/shared/theme';
+import { toUserMessage } from '@/shared/errors';
 
 import { useCreateTransaction } from '../api/transactionQueries';
 import {
@@ -161,7 +161,7 @@ export const TransactionForm = ({
       </AppText>
       {create.isError ? (
         <AppText color="errorText" accessibilityRole="alert">
-          {errorMessage(create.error)}
+          {toUserMessage(create.error)}
         </AppText>
       ) : null}
       <Button
