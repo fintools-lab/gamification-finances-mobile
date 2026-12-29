@@ -3,8 +3,8 @@ import React, { useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet } from 'react-native';
 
-import { errorMessage } from '@/api/errors';
 import { AppText, Button, Card, TextField, type TextInputRef } from '@/components/ui';
+import { toUserMessage } from '@/shared/errors';
 
 import { useLogin } from '../api/authQueries';
 import { loginSchema, type LoginForm as LoginValues } from '../model/loginSchema';
@@ -71,7 +71,7 @@ export const LoginForm = ({ defaultEmail = '' }: LoginFormProps) => {
       />
       {login.isError ? (
         <AppText color="errorText" accessibilityRole="alert">
-          {errorMessage(login.error)}
+          {toUserMessage(login.error)}
         </AppText>
       ) : null}
       <Button

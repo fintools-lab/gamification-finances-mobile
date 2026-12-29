@@ -1,7 +1,7 @@
 import { setSessionToken, setUnauthorizedHandler } from '@/config/session';
+import { AppError } from '@/shared/errors';
 
-import { apiData, apiRequest } from './client';
-import { ApiError } from './errors';
+import { apiData, apiRequest } from './legacy-client';
 
 jest.mock('@/config/env', () => ({
   env: { useMocks: false, apiBaseUrl: 'http://api.test/api', appEnv: 'development' },
@@ -11,8 +11,9 @@ const jsonResponse = (status: number, body: unknown) =>
   ({
     ok: status >= 200 && status < 300,
     status,
+    headers: new Headers(),
     text: async () => JSON.stringify(body),
-  } as Response);
+  } as unknown as Response);
 
 describe('apiRequest (real network mode)', () => {
   const fetchMock = jest.fn();
@@ -20,6 +21,7 @@ describe('apiRequest (real network mode)', () => {
     fetchMock.mockReset();
     globalThis.fetch = fetchMock;
     setSessionToken(null);
+    setUnauthorizedHandler(() => {});
   });
 
   it('builds the URL from the base URL and query, and sends the bearer token', async () => {
@@ -30,7 +32,7 @@ describe('apiRequest (real network mode)', () => {
 
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('http://api.test/api/transactions?page=1&type=expense');
-    expect(init.headers.Authorization).toBe('Bearer jwt-123');
+    expect(new Headers(init.headers).get('Authorization')).toBe('Bearer jwt-123');
   });
 
   it('serializes JSON bodies', async () => {
@@ -43,10 +45,10 @@ describe('apiRequest (real network mode)', () => {
     const init = fetchMock.mock.calls[0][1];
     expect(init.method).toBe('POST');
     expect(init.body).toBe('{"amount":10}');
-    expect(init.headers['Content-Type']).toBe('application/json');
+    expect(new Headers(init.headers).get('Content-Type')).toBe('application/json');
   });
 
-  it('turns API error bodies into ApiError', async () => {
+  it('turns API error bodies into an AppError', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(400, {
         success: false,
@@ -56,8 +58,9 @@ describe('apiRequest (real network mode)', () => {
       }),
     );
     const error = await apiRequest('/transactions').catch(e => e);
-    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toBeInstanceOf(AppError);
     expect(error).toMatchObject({
+      kind: 'validation',
       status: 400,
       code: 'VALIDATION_ERROR',
       message: 'Validation failed',
@@ -78,12 +81,15 @@ describe('apiRequest (real network mode)', () => {
     expect(onUnauthorized).not.toHaveBeenCalled();
 
     setSessionToken('expired');
-    await expect(apiRequest('/auth/me')).rejects.toBeInstanceOf(ApiError);
+    await expect(apiRequest('/auth/me')).rejects.toBeInstanceOf(AppError);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
-  it('maps fetch failures to a network ApiError', async () => {
+  it('maps fetch failures to a network AppError', async () => {
     fetchMock.mockRejectedValue(new TypeError('Network request failed'));
-    await expect(apiRequest('/accounts')).rejects.toMatchObject({ kind: 'network' });
+    await expect(apiRequest('/accounts')).rejects.toMatchObject({
+      kind: 'network',
+      code: 'NETWORK_ERROR',
+    });
   });
 });

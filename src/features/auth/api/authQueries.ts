@@ -16,7 +16,7 @@ export const useLogin = () => {
 /** The signed-in user's profile; also validates the stored token on launch. */
 export const useSessionUser = () => {
   const signedIn = useAuthStore(s => s.status === 'signedIn');
-  return useQuery({ queryKey: queryKeys.me, queryFn: authApi.me, enabled: signedIn });
+  return useQuery({ queryKey: queryKeys.user.me(), queryFn: authApi.me, enabled: signedIn });
 };
 
 export const useLogout = () => {

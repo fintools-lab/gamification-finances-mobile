@@ -29,8 +29,9 @@ features/<domain>/   public API = index.ts barrel (nothing else is importable fr
   └─ model/          types, pure functions, zod schemas, their tests
   │
 components/ui/       design-system primitives (AppText, Button, Card, Money, Screen…)
-shared/              domain-free: theme/, hooks/, preferences/
-api/                 client.ts (transport), errors.ts, types.ts, query-keys.ts, mocks/
+api/                 generated/ (Orval), transport.ts, orval-mutator.ts, legacy-client.ts, unwrap.ts,
+                     types.ts, query-keys.ts, invalidation.ts, ENDPOINTS.md, mocks/
+shared/              domain-free: errors/, theme/, hooks/, preferences/
 config/              env, session (token the API client reads), keychain token storage
 lib/                 pure helpers (format)
 ```
@@ -40,18 +41,20 @@ The dashboard is a **screen** that composes features, not a feature.
 
 ### Where does it go?
 
-| You're writing…                             | Put it in                                        |
-| ------------------------------------------- | ------------------------------------------------ |
-| A screen                                    | `src/screens/<route>/index.tsx` (default export) |
-| HTTP call for a domain                      | `src/features/<domain>/api/<domain>Fetchers.ts`  |
-| Query / mutation hook                       | `src/features/<domain>/api/<domain>Queries.ts`   |
-| Component used by one domain                | `src/features/<domain>/components/`              |
-| Primitive used everywhere (no domain logic) | `src/components/ui/`                             |
-| Pure calc, validation, zod schema           | `src/features/<domain>/model/`                   |
-| Generic hook (no domain)                    | `src/shared/hooks/`                              |
-| Query key                                   | `src/api/query-keys.ts` — the single registry    |
-| Transport, auth header, error mapping       | `src/api/client.ts` (don't bypass it)            |
-| Query client, navigation, providers         | `src/app/`                                       |
+| You're writing…                             | Put it in                                          |
+| ------------------------------------------- | -------------------------------------------------- |
+| A screen                                    | `src/screens/<route>/index.tsx` (default export)   |
+| HTTP call for a domain                      | `src/features/<domain>/api/<domain>Fetchers.ts`    |
+| Query / mutation hook                       | `src/features/<domain>/api/<domain>Queries.ts`     |
+| Component used by one domain                | `src/features/<domain>/components/`                |
+| Primitive used everywhere (no domain logic) | `src/components/ui/`                               |
+| Pure calc, validation, zod schema           | `src/features/<domain>/model/`                     |
+| Generic hook (no domain)                    | `src/shared/hooks/`                                |
+| Query key                                   | `src/api/query-keys.ts` — the single registry      |
+| Transport, auth header, mock mode, timeouts | `src/api/transport.ts` (don't bypass it)           |
+| Error types and user-facing copy            | `src/shared/errors/` (`AppError`, `toUserMessage`) |
+| What a mutation makes stale                 | `src/api/invalidation.ts` (`invalidateFor`)        |
+| Query client, navigation, providers         | `src/app/`                                         |
 
 ### Rules
 
@@ -59,10 +62,11 @@ The dashboard is a **screen** that composes features, not a feature.
 2. **Feature → feature only through the barrel** (`@/features/accounts`), never `@/features/accounts/components/…`.
 3. **No cycles between features.** Today: `accounts ← transactions ← budgets ← gamification`, `profile → auth`. If two features would need each other, compose them in the screen and pass data/props down (see `screens/add-transaction`).
 4. **Screens are thin:** navigation, layout, composition. No fetching logic or domain UI inline — put it in a feature component.
-5. **Lower layers never import upper ones.** `api/`, `config/`, `lib/`, `shared/`, `components/ui/` don't import `features/`, `screens/` or `app/`. The one exception: screens import route types from `app/navigation/types` with `import type`.
-6. **After a mutation, invalidate by `queryKeys`.** A transaction changes lists, summaries, account balances and XP.
-7. **Endpoint missing from the backend OpenAPI spec:** use a feature fetcher marked `// TODO(openapi): <METHOD path>`, like the web.
-8. Imports use the `@/` alias for anything outside the current feature; relative paths inside a feature.
+5. **Lower layers never import upper ones** (order in the diagram above). `components/ui/`, `api/`, `shared/`, `config/`, `lib/` don't import `features/`, `screens/` or `app/`; `shared/` doesn't import `api/` (but `api/` uses `shared/errors`). The one exception: screens import route types from `app/navigation/types` with `import type`.
+6. **After a mutation, `return invalidateFor(qc, '<entity>')`** (`src/api/invalidation.ts`) instead of listing keys by hand. A transaction changes lists, summaries, account balances, budgets and XP.
+7. **API contract first.** Check `src/api/ENDPOINTS.md`. Endpoint listed → call its generated function (`@/api/generated/<tag>/<tag>`) wrapped in `unwrap()`, **only inside `features/*/api/`**. Not listed → it's a backend task (add the route's `@openapi` doc there, then `pnpm api:sync` here); until then use `apiRequest`/`apiData` from `@/api/legacy-client` in a fetcher marked `// TODO(openapi): <METHOD path>`. Never edit `src/api/generated/` or `openapi/` by hand.
+8. **Errors:** everything thrown is an `AppError` (`@/shared/errors`). Show `toUserMessage(error)`, never `error.message`; branch on `kind` / `code`; backend validation → `applyFieldErrors(err, setError, fields)`. New code throws `AppError`, never a plain `Error`.
+9. Imports use the `@/` alias for anything outside the current feature; relative paths inside a feature.
 
 ## Code style
 
@@ -75,5 +79,5 @@ The dashboard is a **screen** that composes features, not a feature.
 ## Checks (all must pass before a commit)
 
 ```sh
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm test
+pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm api:check
 ```

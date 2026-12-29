@@ -1,4 +1,4 @@
-import { apiData } from '@/api/client';
+import { apiData } from '@/api/legacy-client';
 import type { Budget } from '@/api/types';
 
 // TODO(openapi): GET /budgets is missing from the backend spec.

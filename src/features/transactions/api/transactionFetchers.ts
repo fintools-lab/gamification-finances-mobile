@@ -1,4 +1,4 @@
-import { apiData, apiRequest } from '@/api/client';
+import { apiData, apiRequest } from '@/api/legacy-client';
 import type {
   CreateTransactionRequest,
   FinancialSummary,
