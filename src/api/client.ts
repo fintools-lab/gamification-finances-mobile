@@ -1,7 +1,8 @@
-import { env } from '../app/env';
-import { useAuthStore } from '../store/authStore';
+import { mockRequest } from '@/api/mocks/server';
+import { env } from '@/config/env';
+import { getSessionToken, notifyUnauthorized } from '@/config/session';
+
 import { ApiError, errorFromResponse } from './errors';
-import { mockRequest } from './mocks/server';
 
 /** Abort requests that hang; react-query decides whether to retry. */
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -13,14 +14,6 @@ export interface RequestOptions {
   body?: unknown;
   query?: Record<string, string | number | boolean | undefined>;
 }
-
-/** Called when the API rejects our token (401/440) — wired to sign-out. */
-let onUnauthorized: () => void = () => {
-  useAuthStore.getState().signOut();
-};
-export const setUnauthorizedHandler = (fn: () => void) => {
-  onUnauthorized = fn;
-};
 
 const buildQuery = (query: RequestOptions['query']): string => {
   if (!query) return '';
@@ -51,13 +44,13 @@ const readBody = async (res: Response): Promise<unknown> => {
  */
 export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const method = opts.method ?? 'GET';
-  const token = useAuthStore.getState().token;
+  const token = getSessionToken();
 
   if (env.useMocks) {
     try {
       return await mockRequest<T>(method, path, { body: opts.body, query: opts.query, token });
     } catch (err) {
-      if (err instanceof ApiError && err.isUnauthorized && token) onUnauthorized();
+      if (err instanceof ApiError && err.isUnauthorized && token) notifyUnauthorized();
       throw err;
     }
   }
@@ -92,7 +85,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     const error = errorFromResponse(res.status, body);
     // Only an authenticated request can mean "your session is gone";
     // a 401 from a failed login must not trigger a sign-out.
-    if (token && error.isUnauthorized) onUnauthorized();
+    if (token && error.isUnauthorized) notifyUnauthorized();
     throw error;
   }
   return body as T;

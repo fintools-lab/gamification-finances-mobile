@@ -1,10 +1,10 @@
-import { ApiError } from '../errors';
+import { ApiError } from '@/api/errors';
 import type {
   CreateTransactionRequest,
   FinancialSummary,
   Transaction,
   TransactionType,
-} from '../types';
+} from '@/api/types';
 import { mockAccounts, mockBudgets, mockTransactions, mockUser } from './data';
 
 /**

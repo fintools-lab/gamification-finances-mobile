@@ -3,10 +3,18 @@ import React, { useState } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useAppStateFocus } from '../hooks/useAppStateFocus';
-import { RootNavigator } from '../navigation/RootNavigator';
-import { ThemeProvider, useTheme } from '../theme';
+import { setUnauthorizedHandler } from '@/config/session';
+import { useAuthStore } from '@/features/auth';
+import { useAppStateFocus } from '@/shared/hooks/useAppStateFocus';
+import { ThemeProvider, useTheme } from '@/shared/theme';
+
+import { RootNavigator } from './navigation/RootNavigator';
 import { createQueryClient } from './queryClient';
+
+// The API rejected our token (expired, revoked, signed in elsewhere): sign out.
+setUnauthorizedHandler(() => {
+  useAuthStore.getState().signOut();
+});
 
 const ThemedStatusBar = () => {
   const { dark } = useTheme();

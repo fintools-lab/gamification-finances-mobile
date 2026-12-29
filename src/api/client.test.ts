@@ -1,8 +1,9 @@
-import { useAuthStore } from '../store/authStore';
-import { apiData, apiRequest, setUnauthorizedHandler } from './client';
+import { setSessionToken, setUnauthorizedHandler } from '@/config/session';
+
+import { apiData, apiRequest } from './client';
 import { ApiError } from './errors';
 
-jest.mock('../app/env', () => ({
+jest.mock('@/config/env', () => ({
   env: { useMocks: false, apiBaseUrl: 'http://api.test/api', appEnv: 'development' },
 }));
 
@@ -18,11 +19,11 @@ describe('apiRequest (real network mode)', () => {
   beforeEach(() => {
     fetchMock.mockReset();
     globalThis.fetch = fetchMock;
-    useAuthStore.setState({ token: null, status: 'signedOut' });
+    setSessionToken(null);
   });
 
   it('builds the URL from the base URL and query, and sends the bearer token', async () => {
-    useAuthStore.setState({ token: 'jwt-123', status: 'signedIn' });
+    setSessionToken('jwt-123');
     fetchMock.mockResolvedValue(jsonResponse(200, { success: true, data: [] }));
 
     await apiRequest('/transactions', { query: { page: 1, type: 'expense', budgetId: undefined } });
@@ -76,7 +77,7 @@ describe('apiRequest (real network mode)', () => {
     );
     expect(onUnauthorized).not.toHaveBeenCalled();
 
-    useAuthStore.setState({ token: 'expired', status: 'signedIn' });
+    setSessionToken('expired');
     await expect(apiRequest('/auth/me')).rejects.toBeInstanceOf(ApiError);
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
